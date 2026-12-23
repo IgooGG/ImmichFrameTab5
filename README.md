@@ -38,4 +38,12 @@ The boot strap must be verified on the actual board before relying on it. Use a 
 - Separate “clear managed cache” from whole-card formatting; format requires an explicit on-device confirmation and card identity/capacity checks.
 - Optional private preconfigured build inputs, without committing secrets or publishing secret-bearing firmware artifacts.
 
+## Later features (deferred)
+
+- A configurable night schedule that turns the display/backlight off and restores it on schedule. Explore a local schedule and Home Assistant-driven control; verify the Tab5's actual display power behavior before promising a true panel-off state.
+- A small corner clock, synchronized through NTP when online and using the Tab5 RTC as the offline time source; define timezone and clock-validity behavior during implementation.
+- Optional Home Assistant integration for night-mode control/status, using a narrowly scoped local protocol selected after checking Tab5 and Home Assistant support. Never embed HA credentials in public source or artifacts.
+- Possible Home Assistant Assist/AI voice interaction using the Tab5 microphone and speaker. This is a separate later project: first verify the audio hardware path, then agree on wake/activation and privacy behavior. Do not assume always-listening microphone behavior.
+- GitHub Actions for host tests and firmware compilation can be added once the build is stable. CI should use non-secret defaults and must not publish credential-bearing binaries.
+
 Implementation details will be added only after the relevant firmware/API behavior is tested against current Immich and Tab5 capabilities.
