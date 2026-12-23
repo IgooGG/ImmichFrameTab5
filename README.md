@@ -1,0 +1,41 @@
+# ImmichFrameTab5
+
+A new native M5Stack Tab5 photo-frame firmware inspired by ImmichFrame. This is not a port of ImmichFrame's .NET/web application.
+
+## Current milestone
+
+The first firmware slice selects a boot screen from the M-Bus strap and draws it on the Tab5 display:
+
+- No jumper: normal/photo-frame mode.
+- Connect M-Bus **G16 (GPIO16) to GND before power-on**: settings mode.
+- Remove the jumper and reboot to return to normal mode.
+
+The settings screen is currently a mode-identification stub. Wi-Fi setup, Immich authentication/API, photo rendering, persisted settings, SD cache, and SD formatting are not implemented yet. Do not treat this build as a usable photo frame or flash it over another project without checking the device and preserving its current firmware.
+
+## Build
+
+This project uses the Tab5 build platform and pinned M5Stack library commits used by the existing Tab5 Robot project. Build from this directory so PlatformIO keeps this project's artifacts isolated:
+
+```sh
+PLATFORMIO_BUILD_DIR="$PWD/.pio-build" /opt/tab5robot1/firmware/.venv/bin/pio run -e tab5
+```
+
+Host boot-selection test:
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror -Iinclude \
+  test/boot_mode_test.cpp src/boot_mode.cpp -o .boot-mode-test
+./.boot-mode-test
+```
+
+The boot strap must be verified on the actual board before relying on it. Use a removable jumper to ground G16; do not connect G16 to a power rail. This milestone has not been physically flashed or tested.
+
+## Planned direction
+
+- Touchscreen settings mode for Wi-Fi, Immich URL/token, photo source, date/season lookback, slideshow, and SD cache options.
+- Select all photos, one or multiple albums, or photos from a configurable month/season window from 1, 10, or another number of years ago.
+- SD cache disabled by default; when enabled, inspect free space and cache selected display-sized photos up to a safe configured limit.
+- Separate “clear managed cache” from whole-card formatting; format requires an explicit on-device confirmation and card identity/capacity checks.
+- Optional private preconfigured build inputs, without committing secrets or publishing secret-bearing firmware artifacts.
+
+Implementation details will be added only after the relevant firmware/API behavior is tested against current Immich and Tab5 capabilities.

@@ -1,0 +1,8 @@
+.pio/
+.pio-build/
+.boot-mode-test
+*.elf
+*.bin
+*.map
+config.local.h
+include/config.local.h
