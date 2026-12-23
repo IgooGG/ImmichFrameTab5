@@ -12,7 +12,7 @@ Upstream refreshes its API-backed pool on a configured interval, chooses the nex
 
 ## Immich API building blocks
 
-**Verified in Immich's current OpenAPI spec/docs:** API paths are relative to `/api`. The spec recognizes API-key auth in the `x-api-key` header (also bearer/cookie auth). Use a dedicated API key with the minimum permissions supported by the installed Immich version; do not put credentials in URLs or logs. Upstream ImmichFrame sets `X-API-KEY` on requests. [OpenAPI spec](https://github.com/immich-app/immich/blob/main/open-api/immich-openapi-specs.json) · [ImmichFrame HTTP helper](https://github.com/immichFrame/ImmichFrame/blob/main/ImmichFrame.Core/Helpers/HttpClientExtensionMethods.cs) · [Immich API-key instructions](https://immich.app/docs/features/command-line-interface#obtain-the-api-key)
+**Verified in Immich's current OpenAPI spec/docs:** API paths are relative to `/api`. The spec recognizes API-key auth in the `x-api-key` header (also bearer/cookie auth). Use a dedicated API key with the minimum permissions supported by the installed Immich version; do not put credentials in URLs or logs. Upstream ImmichFrame sets `X-API-KEY` on requests. [OpenAPI spec](https://github.com/immich-app/immich/blob/main/open-api/immich-openapi-specs.json) · [ImmichFrame HTTP helper](https://github.com/immichFrame/ImmichFrame/blob/main/ImmichFrame.Core/Helpers/HttpClientExtensionMethods.cs) · [Immich API-key instructions](https://docs.immich.app/features/command-line-interface#obtain-the-api-key)
 
 | Need | API route | Practical notes |
 |---|---|---|
@@ -23,7 +23,7 @@ Upstream refreshes its API-backed pool on a configured interval, chooses the nex
 | Fetch original | `GET /api/assets/{id}/original` | Separate download endpoint; may be much larger than preview. Avoid for normal slideshow unless there is a specific use. |
 | Person portrait (optional UI) | `GET /api/people/{id}/thumbnail` | Distinct from asset thumbnail; only needed to decorate a settings picker. |
 
-Sources: [Immich OpenAPI spec](https://github.com/immich-app/immich/blob/main/open-api/immich-openapi-specs.json) · [Immich v3.4.2 OpenAPI spec](https://github.com/immich-app/immich/blob/v3.4.2/open-api/immich-openapi-specs.json) · [official API docs index](https://immich.app/docs/api/)
+Sources: [Immich OpenAPI spec](https://github.com/immich-app/immich/blob/main/open-api/immich-openapi-specs.json) · [Immich v3.4.2 OpenAPI spec](https://github.com/immich-app/immich/blob/v3.4.2/open-api/immich-openapi-specs.json) · [official API docs index](https://docs.immich.app/api/)
 
 ## Relevant design recommendations (not claims about upstream)
 
