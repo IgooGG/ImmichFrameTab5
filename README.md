@@ -4,17 +4,13 @@ A new native M5Stack Tab5 photo-frame firmware inspired by ImmichFrame. This is 
 
 ## Current milestone
 
-The first firmware slice selects a boot screen from the M-Bus strap and draws it on the Tab5 display:
-
-- No jumper: normal/photo-frame mode.
-- Connect M-Bus **G16 (GPIO16) to GND before power-on**: settings mode.
-- Remove the jumper and reboot to return to normal mode.
-
-The settings screen is currently a mode-identification stub. A pure settings model for photo source, lookback, slideshow interval, and the SD-cache default now has host tests, but it is not wired into the UI or persistent storage. Wi-Fi setup, Immich authentication/API, photo rendering, SD cache, and SD formatting are not implemented yet. Do not treat this build as a usable photo frame or flash it over another project without checking the device and preserving its current firmware.
+The boot selector now has a first-run path: if there is no saved configuration, first-run setup takes priority over the G16 strap; after configuration exists, grounding M-Bus **G16 (GPIO16) to GND before power-on** selects settings mode, and no jumper selects photo-frame mode. The test covers these decisions. The screen and saved-configuration detection are still placeholders, so this is not yet a working setup wizard or photo frame. Wi-Fi setup, Immich authentication/API, photo rendering, SD cache, and SD formatting are not implemented. Do not treat this build as usable or flash it over another project without checking the device and preserving its current firmware.
 
 ## Persistence safety gate
 
-The pinned Arduino-ESP32 3.2.1 startup code automatically erases the entire default NVS partition if `nvs_flash_init()` returns `ESP_ERR_NVS_NO_FREE_PAGES` or `ESP_ERR_NVS_NEW_VERSION_FOUND` ([upstream source](https://github.com/espressif/arduino-esp32/blob/3.2.1/cores/esp32/esp32-hal-misc.c#L291-L307)). Do not add `Preferences`-based settings until this behavior has a safe mitigation; otherwise startup could erase unrelated NVS data. Keep settings model logic independent and surface future storage errors rather than silently clearing state.
+The pinned Arduino-ESP32 3.2.1 startup code automatically erases the entire default NVS partition if `nvs_flash_init()` returns `ESP_ERR_NVS_NO_FREE_PAGES` or `ESP_ERR_NVS_NEW_VERSION_FOUND` ([upstream source](https://github.com/espressif/arduino-esp32/blob/3.2.1/cores/esp32/esp32-hal-misc.c#L291-L307)). The ESP32 Arduino `EEPROM` library is also NVS-backed, so it is not an independent alternative. Do not store settings through `Preferences`, `EEPROM`, or default NVS.
+
+A read-only inspection of the connected Tab5's partition table found an existing 8 MiB SPIFFS partition labelled `assets`. `partitions.csv` mirrors that live table, and the generated build table was compared byte-for-byte with the live table payload. The planned settings store will use this existing partition, mount it with format-on-failure disabled, and use redundant checksummed records; it will never autoformat the partition. That store is not implemented yet, and no device data was changed. The live NVS partition remains untouched by this project's settings design.
 
 ## Build
 
@@ -39,6 +35,7 @@ The boot strap must be verified on the actual board before relying on it. Use a 
 
 ## Planned direction
 
+- On first boot (no valid saved config), automatically start a guided touchscreen setup: connect Wi-Fi, enter the Immich server URL and API key, test the connection, choose a photo source/settings, and save. Later boots use photo-frame mode; G16 still opens settings. Keep the wizard resumable and never print credentials to serial/logs.
 - Touchscreen settings mode for Wi-Fi, Immich URL/token, photo source, date/season lookback, slideshow, and SD cache options.
 - Select all photos, one or multiple albums, or photos from a configurable month/season window from 1, 10, or another number of years ago.
 - SD cache disabled by default; when enabled, inspect free space and cache selected display-sized photos up to a safe configured limit.

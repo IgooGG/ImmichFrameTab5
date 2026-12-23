@@ -1,5 +1,5 @@
 #pragma once
 
-enum class BootMode { PhotoFrame, Settings };
+enum class BootMode { FirstBootSetup, PhotoFrame, Settings };
 
-BootMode selectBootMode(bool strapGrounded);
+BootMode selectBootMode(bool hasStoredConfig, bool strapGrounded);

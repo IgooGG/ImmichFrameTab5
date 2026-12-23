@@ -3,6 +3,8 @@
 #include <cassert>
 
 int main() {
-  assert(selectBootMode(true) == BootMode::Settings);
-  assert(selectBootMode(false) == BootMode::PhotoFrame);
+  assert(selectBootMode(false, false) == BootMode::FirstBootSetup);
+  assert(selectBootMode(false, true) == BootMode::FirstBootSetup);
+  assert(selectBootMode(true, true) == BootMode::Settings);
+  assert(selectBootMode(true, false) == BootMode::PhotoFrame);
 }
