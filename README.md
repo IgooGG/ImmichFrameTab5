@@ -4,13 +4,13 @@ A new native M5Stack Tab5 photo-frame firmware inspired by ImmichFrame. This is 
 
 ## Current milestone
 
-The boot selector now has a first-run path: if there is no saved configuration, first-run setup takes priority over the G16 strap; after configuration exists, grounding M-Bus **G16 (GPIO16) to GND before power-on** selects settings mode, and no jumper selects photo-frame mode. The test covers these decisions. The screen and saved-configuration detection are still placeholders, so this is not yet a working setup wizard or photo frame. Wi-Fi setup, Immich authentication/API, photo rendering, SD cache, and SD formatting are not implemented. Do not treat this build as usable or flash it over another project without checking the device and preserving its current firmware.
+The boot selector now starts first-run setup when no valid saved configuration is found, regardless of the G16 strap; after configuration exists, grounding M-Bus **G16 (GPIO16) to GND before power-on** selects settings mode, and no jumper selects photo-frame mode. Host tests cover this decision. The versioned settings store is implemented with two checksummed SPIFFS slots, but the touchscreen wizard and photo frame are still stubs; Wi-Fi onboarding, Immich API access, photo rendering, SD cache, and SD formatting remain unimplemented. This firmware has not been flashed or physically tested.
 
 ## Persistence safety gate
 
-The pinned Arduino-ESP32 3.2.1 startup code automatically erases the entire default NVS partition if `nvs_flash_init()` returns `ESP_ERR_NVS_NO_FREE_PAGES` or `ESP_ERR_NVS_NEW_VERSION_FOUND` ([upstream source](https://github.com/espressif/arduino-esp32/blob/3.2.1/cores/esp32/esp32-hal-misc.c#L291-L307)). The ESP32 Arduino `EEPROM` library is also NVS-backed, so it is not an independent alternative. Do not store settings through `Preferences`, `EEPROM`, or default NVS.
+The pinned Arduino-ESP32 3.2.1 startup erases the entire default NVS partition if `nvs_flash_init()` returns `ESP_ERR_NVS_NO_FREE_PAGES` or `ESP_ERR_NVS_NEW_VERSION_FOUND` ([upstream source](https://github.com/espressif/arduino-esp32/blob/3.2.1/cores/esp32/esp32-hal-misc.c#L291-L307)). Its `EEPROM` library is NVS-backed too. This project avoids app-level NVS writes by using SPIFFS, but that does **not** disable Arduino's automatic NVS recovery erase. The risk must be mitigated before any physical first-run test or firmware flash.
 
-A read-only inspection of the connected Tab5's partition table found an existing 8 MiB SPIFFS partition labelled `assets`. `partitions.csv` mirrors that live table, and the generated build table was compared byte-for-byte with the live table payload. The planned settings store will use this existing partition, mount it with format-on-failure disabled, and use redundant checksummed records; it will never autoformat the partition. That store is not implemented yet, and no device data was changed. The live NVS partition remains untouched by this project's settings design.
+A read-only inspection of the connected Tab5's partition table found an existing 8 MiB SPIFFS partition labelled `assets`. `partitions.csv` mirrors that live table, and the generated build table was compared byte-for-byte with the live table payload. The settings store writes two application-owned records to that existing partition, mount calls disable format-on-failure, each record is versioned and CRC32-checked, and a save writes the older/inactive slot then reopens and verifies it. A torn or corrupt newest slot leaves the previous valid record available. The filesystem adapter and on-device persistence are build-verified only; they have not been run on the Tab5. Wi-Fi passwords and Immich API keys are not hardware-encrypted by this record format; never claim at-rest confidentiality without checking flash-encryption state. No device data was changed.
 
 ## Build
 
@@ -29,6 +29,9 @@ g++ -std=c++17 -Wall -Wextra -Werror -Iinclude \
 g++ -std=c++17 -Wall -Wextra -Werror -Iinclude \
   test/frame_settings_test.cpp src/frame_settings.cpp -o .frame-settings-test
 ./.frame-settings-test
+g++ -std=c++17 -Wall -Wextra -Werror -Iinclude \
+  test/settings_store_test.cpp src/settings_store.cpp src/frame_settings.cpp -o .settings-store-test
+./.settings-store-test
 ```
 
 The boot strap must be verified on the actual board before relying on it. Use a removable jumper to ground G16; do not connect G16 to a power rail. This milestone has not been physically flashed or tested.

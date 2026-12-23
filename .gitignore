@@ -1,6 +1,8 @@
 .pio/
 .pio-build/
 .boot-mode-test
+.frame-settings-test
+.settings-store-test
 *.elf
 *.bin
 *.map
