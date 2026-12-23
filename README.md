@@ -10,7 +10,11 @@ The first firmware slice selects a boot screen from the M-Bus strap and draws it
 - Connect M-Bus **G16 (GPIO16) to GND before power-on**: settings mode.
 - Remove the jumper and reboot to return to normal mode.
 
-The settings screen is currently a mode-identification stub. Wi-Fi setup, Immich authentication/API, photo rendering, persisted settings, SD cache, and SD formatting are not implemented yet. Do not treat this build as a usable photo frame or flash it over another project without checking the device and preserving its current firmware.
+The settings screen is currently a mode-identification stub. A pure settings model for photo source, lookback, slideshow interval, and the SD-cache default now has host tests, but it is not wired into the UI or persistent storage. Wi-Fi setup, Immich authentication/API, photo rendering, SD cache, and SD formatting are not implemented yet. Do not treat this build as a usable photo frame or flash it over another project without checking the device and preserving its current firmware.
+
+## Persistence safety gate
+
+The pinned Arduino-ESP32 3.2.1 startup code automatically erases the entire default NVS partition if `nvs_flash_init()` returns `ESP_ERR_NVS_NO_FREE_PAGES` or `ESP_ERR_NVS_NEW_VERSION_FOUND` ([upstream source](https://github.com/espressif/arduino-esp32/blob/3.2.1/cores/esp32/esp32-hal-misc.c#L291-L307)). Do not add `Preferences`-based settings until this behavior has a safe mitigation; otherwise startup could erase unrelated NVS data. Keep settings model logic independent and surface future storage errors rather than silently clearing state.
 
 ## Build
 
@@ -26,6 +30,9 @@ Host boot-selection test:
 g++ -std=c++17 -Wall -Wextra -Werror -Iinclude \
   test/boot_mode_test.cpp src/boot_mode.cpp -o .boot-mode-test
 ./.boot-mode-test
+g++ -std=c++17 -Wall -Wextra -Werror -Iinclude \
+  test/frame_settings_test.cpp src/frame_settings.cpp -o .frame-settings-test
+./.frame-settings-test
 ```
 
 The boot strap must be verified on the actual board before relying on it. Use a removable jumper to ground G16; do not connect G16 to a power rail. This milestone has not been physically flashed or tested.
